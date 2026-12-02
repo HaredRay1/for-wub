@@ -30,6 +30,26 @@
   }
   canvas#snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
 
+  /* our fireworks night, behind everything: dreamy at first, blurred while reading, clear at the end */
+  .photo { position: fixed; inset: -4%; z-index: 0; pointer-events: none;
+    background: url("bg.jpg") 50% 32% / cover no-repeat;
+    filter: blur(5px) brightness(.55) saturate(1.15);
+    transition: filter 2.4s ease;
+    animation: drift 38s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.1) translate(-1.5%, 1%); } }
+  .veil { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity 2.4s ease;
+    background:
+      radial-gradient(ellipse at 50% 45%, transparent 30%, #0d0e22cc 100%),
+      linear-gradient(180deg, #12142b99 0%, #1f183833 40%, #3a234666 75%, #12142bdd 100%); }
+  body.reading .photo { filter: blur(12px) brightness(.4) saturate(1.1); }
+  body.memory .photo { filter: blur(0) brightness(.82) saturate(1.2); }
+  body.memory .veil { opacity: .65; }
+  .finale { position: relative; }
+  .finale::before { content: ""; position: absolute; inset: -18px -40px; z-index: -1; border-radius: 50%;
+    background: radial-gradient(ellipse, #12142bcc 0%, #12142b88 45%, transparent 75%); }
+  .finale .big, .finale .small, .finale .caption { text-shadow: 0 2px 10px #000c, 0 0 22px #12142b; }
+  .caption { margin-top: 14px; font-style: italic; font-size: .95rem; letter-spacing: .08em; opacity: .75; }
+
   /* string of Christmas lights across the top */
   .lights { position: absolute; top: -6px; left: 0; right: 0; height: 70px; z-index: 1; pointer-events: none; }
   .lights svg { width: 100%; height: 100%; }
@@ -103,6 +123,8 @@
 </style>
 </head>
 <body>
+<div class="photo" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
 <canvas id="snow"></canvas>
 <div class="lights" id="lights"></div>
 
@@ -148,6 +170,7 @@
   <div class="finale" id="finale">
     <div class="big">Happy 2nd Anniversary</div>
     <div class="small">Merry Christmas, my love</div>
+    <div class="caption">Balayong Park · Light-A-Tree night ✦</div>
     <button class="btn" id="again">read it again</button>
   </div>
 </main>
@@ -243,6 +266,7 @@ async function openLetter() {
   await sleep(700);
   env.style.display = "none"; hint.style.display = "none"; intro.style.display = "none";
   letter.style.display = "block";
+  document.body.classList.add("reading");
   await sleep(30); letter.classList.add("show");
   await sleep(900);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -257,6 +281,8 @@ async function openLetter() {
   await typeInto(document.getElementById("sign"), LETTER.signature, speed * 1.6);
   await sleep(500);
   finale.classList.add("show");
+  document.body.classList.remove("reading");
+  document.body.classList.add("memory");
   celebrate();
 }
 
